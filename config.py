@@ -1,0 +1,3 @@
+TICKER = "7203.T"
+
+PERIOD = "1mo"
