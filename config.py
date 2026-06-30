@@ -1,3 +1,3 @@
 TICKER = "7203.T"
 
-PERIOD = "2mo"
+PERIOD = "6mo"
