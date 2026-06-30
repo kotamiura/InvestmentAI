@@ -1,3 +1,6 @@
+from config import SHORT_MA, LONG_MA
+
+
 def detect_cross_signals(df):
     golden_cross_dates = []
     golden_cross_prices = []
@@ -5,21 +8,24 @@ def detect_cross_signals(df):
     dead_cross_dates = []
     dead_cross_prices = []
 
-    for i in range(25, len(df)):
-        ma5_yesterday = df["MA5"].iloc[i - 1]
-        ma25_yesterday = df["MA25"].iloc[i - 1]
+    short_ma_column = f"MA{SHORT_MA}"
+    long_ma_column = f"MA{LONG_MA}"
 
-        ma5_today = df["MA5"].iloc[i]
-        ma25_today = df["MA25"].iloc[i]
+    for i in range(LONG_MA, len(df)):
+        short_yesterday = df[short_ma_column].iloc[i - 1]
+        long_yesterday = df[long_ma_column].iloc[i - 1]
+
+        short_today = df[short_ma_column].iloc[i]
+        long_today = df[long_ma_column].iloc[i]
 
         close_today = df["Close"].iloc[i]
         date_today = df.index[i]
 
-        if ma5_yesterday <= ma25_yesterday and ma5_today > ma25_today:
+        if short_yesterday <= long_yesterday and short_today > long_today:
             golden_cross_dates.append(date_today)
             golden_cross_prices.append(close_today)
 
-        elif ma5_yesterday >= ma25_yesterday and ma5_today < ma25_today:
+        elif short_yesterday >= long_yesterday and short_today < long_today:
             dead_cross_dates.append(date_today)
             dead_cross_prices.append(close_today)
 

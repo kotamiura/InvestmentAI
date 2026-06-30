@@ -1,4 +1,4 @@
-from config import TICKER, PERIOD
+from config import TICKER, PERIOD, SHORT_MA, LONG_MA
 from data_loader import load_stock_data
 from indicators import add_moving_averages
 from signals import detect_cross_signals
@@ -12,7 +12,7 @@ def main():
 
     golden_dates, golden_prices, dead_dates, dead_prices = detect_cross_signals(df)
 
-    print(df[["Close", "MA5", "MA25"]].tail())
+    print(df[["Close", f"MA{SHORT_MA}", f"MA{LONG_MA}"]].tail())
 
     show_stock_chart(
         df,

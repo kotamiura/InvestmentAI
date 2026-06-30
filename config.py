@@ -1,3 +1,10 @@
 TICKER = "7203.T"
-
 PERIOD = "6mo"
+
+SHORT_MA = 5
+LONG_MA = 25
+
+GOLDEN_MARKER = "*"
+DEAD_MARKER = "v"
+
+FIGURE_SIZE = (12, 6)

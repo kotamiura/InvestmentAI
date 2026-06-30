@@ -1,5 +1,8 @@
+from config import SHORT_MA, LONG_MA
+
+
 def add_moving_averages(df):
-    df["MA5"] = df["Close"].rolling(5).mean()
-    df["MA25"] = df["Close"].rolling(25).mean()
+    df[f"MA{SHORT_MA}"] = df["Close"].rolling(SHORT_MA).mean()
+    df[f"MA{LONG_MA}"] = df["Close"].rolling(LONG_MA).mean()
 
     return df
