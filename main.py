@@ -10,17 +10,11 @@ def main():
 
     df = add_moving_averages(df)
 
-    golden_dates, golden_prices, dead_dates, dead_prices = detect_cross_signals(df)
+    signals = detect_cross_signals(df)
 
     print(df[["Close", f"MA{SHORT_MA}", f"MA{LONG_MA}"]].tail())
 
-    show_stock_chart(
-        df,
-        golden_dates,
-        golden_prices,
-        dead_dates,
-        dead_prices
-    )
+    show_stock_chart(df, signals)
 
 
 if __name__ == "__main__":

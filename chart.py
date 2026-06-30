@@ -1,34 +1,48 @@
 import matplotlib.pyplot as plt
 
+from config import (
+    SHORT_MA,
+    LONG_MA,
+    FIGURE_SIZE,
+    GOLDEN_MARKER,
+    DEAD_MARKER,
+    GOLDEN_MARKER_SIZE,
+    DEAD_MARKER_SIZE,
+)
 
-def show_stock_chart(
-    df,
-    golden_cross_dates,
-    golden_cross_prices,
-    dead_cross_dates,
-    dead_cross_prices
-):
-    plt.figure(figsize=(12, 6))
+
+def show_stock_chart(df, signals):
+    short_ma_column = f"MA{SHORT_MA}"
+    long_ma_column = f"MA{LONG_MA}"
+
+    plt.figure(figsize=FIGURE_SIZE)
 
     plt.plot(df.index, df["Close"], label="Close")
-    plt.plot(df.index, df["MA5"], label="MA5")
-    plt.plot(df.index, df["MA25"], label="MA25")
+    plt.plot(df.index, df[short_ma_column], label=short_ma_column)
+    plt.plot(df.index, df[long_ma_column], label=long_ma_column)
 
     plt.scatter(
-        golden_cross_dates,
-        golden_cross_prices,
-        marker="*",
-        s=200,
-        label="Golden Cross"
+        signals["golden_dates"],
+        signals["golden_prices"],
+        marker=GOLDEN_MARKER,
+        s=GOLDEN_MARKER_SIZE,
+        label="Golden Cross",
     )
 
     plt.scatter(
-        dead_cross_dates,
-        dead_cross_prices,
-        marker="v",
-        s=100,
-        label="Dead Cross"
+        signals["dead_dates"],
+        signals["dead_prices"],
+        marker=DEAD_MARKER,
+        s=DEAD_MARKER_SIZE,
+        label="Dead Cross",
     )
 
+    plt.title("Stock Price Chart")
+    plt.xlabel("Date")
+    plt.ylabel("Price")
+
+    plt.grid(True)
     plt.legend()
+
+    plt.tight_layout()
     plt.show()
