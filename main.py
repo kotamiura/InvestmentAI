@@ -1,8 +1,7 @@
 from config import TICKER, PERIOD
 from data_loader import load_stock_data
 from indicators import add_moving_averages
-
-import matplotlib.pyplot as plt
+from chart import show_stock_chart
 
 
 def main():
@@ -12,14 +11,7 @@ def main():
 
     print(df[["Close", "MA5", "MA25"]].tail())
 
-    plt.figure(figsize=(12, 6))
-
-    plt.plot(df.index, df["Close"], label="Close")
-    plt.plot(df.index, df["MA5"], label="MA5")
-    plt.plot(df.index, df["MA25"], label="MA25")
-
-    plt.legend()
-    plt.show()
+    show_stock_chart(df)
 
 
 if __name__ == "__main__":
