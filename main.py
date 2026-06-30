@@ -1,36 +1,25 @@
 from config import TICKER, PERIOD
 from data_loader import load_stock_data
+from indicators import add_moving_averages
+
+import matplotlib.pyplot as plt
 
 
 def main():
     df = load_stock_data(TICKER, PERIOD)
 
-    df["MA5"] = df["Close"].rolling(5).mean()
-    df["MA25"] = df["Close"].rolling(25).mean()
-
-    latest = df.iloc[-1]
-    prev = df.iloc[-2]
-
-    ma5_today = latest["MA5"]
-    ma25_today = latest["MA25"]
-    ma5_yesterday = prev["MA5"]
-    ma25_yesterday = prev["MA25"]
+    df = add_moving_averages(df)
 
     print(df[["Close", "MA5", "MA25"]].tail())
 
-    print(df.columns)
+    plt.figure(figsize=(12, 6))
 
-    print(type(ma5_today))
-    print(type(ma25_today))
-    print(type(ma5_yesterday))
-    print(type(ma25_yesterday))
+    plt.plot(df.index, df["Close"], label="Close")
+    plt.plot(df.index, df["MA5"], label="MA5")
+    plt.plot(df.index, df["MA25"], label="MA25")
 
-    if ma5_yesterday <= ma25_yesterday and ma5_today > ma25_today:
-        print("判定：ゴールデンクロスです。買いシグナルの可能性があります。")
-    elif ma5_yesterday >= ma25_yesterday and ma5_today < ma25_today:
-        print("判定：デッドクロスです。売りシグナルの可能性があります。")
-    else:
-        print("判定：クロスは発生していません。")
+    plt.legend()
+    plt.show()
 
 
 if __name__ == "__main__":
