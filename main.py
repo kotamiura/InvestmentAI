@@ -36,6 +36,25 @@ def main():
             f"損益: {trade['profit_rate']:.2f}%"
         )
 
+    print("\n===== 利益率ランキング =====")
+
+    ranking = sorted(
+        backtest["trades"],
+        key=lambda trade: trade["profit_rate"],
+        reverse=True,
+    )
+
+    if not ranking:
+        print("ランキング対象の売買はありません。")
+    else:
+        for i, trade in enumerate(ranking):
+            print(
+                f"{i + 1}位 "
+                f"{trade['profit_rate']:.2f}% "
+                f"買い: {trade['buy_date'].date()} "
+                f"→ 売り: {trade['sell_date'].date()}"
+            )
+
 
 if __name__ == "__main__":
     main()
