@@ -7,18 +7,22 @@ def run_backtest(signals):
     events = []
 
     for date, price in zip(signals["golden_dates"], signals["golden_prices"]):
-        events.append({
-            "date": date,
-            "price": price,
-            "type": "buy",
-        })
+        events.append(
+            {
+                "date": date,
+                "price": price,
+                "type": "buy",
+            }
+        )
 
     for date, price in zip(signals["dead_dates"], signals["dead_prices"]):
-        events.append({
-            "date": date,
-            "price": price,
-            "type": "sell",
-        })
+        events.append(
+            {
+                "date": date,
+                "price": price,
+                "type": "sell",
+            }
+        )
 
     events.sort(key=lambda x: x["date"])
 
@@ -34,32 +38,25 @@ def run_backtest(signals):
 
             profit_rate = (sell_price - buy_price) / buy_price * 100
 
-            trades.append({
-                "buy_date": buy_date,
-                "buy_price": buy_price,
-                "sell_date": sell_date,
-                "sell_price": sell_price,
-                "profit_rate": profit_rate,
-            })
+            trades.append(
+                {
+                    "buy_date": buy_date,
+                    "buy_price": buy_price,
+                    "sell_date": sell_date,
+                    "sell_price": sell_price,
+                    "profit_rate": profit_rate,
+                }
+            )
 
             holding = False
 
     trade_count = len(trades)
 
-    win_count = sum(
-        1 for trade in trades
-        if trade["profit_rate"] > 0
-    )
+    win_count = sum(1 for trade in trades if trade["profit_rate"] > 0)
 
-    lose_count = sum(
-        1 for trade in trades
-        if trade["profit_rate"] <= 0
-    )
+    lose_count = sum(1 for trade in trades if trade["profit_rate"] <= 0)
 
-    total_profit = sum(
-        trade["profit_rate"]
-        for trade in trades
-    )
+    total_profit = sum(trade["profit_rate"] for trade in trades)
 
     if trade_count > 0:
         win_rate = win_count / trade_count * 100
@@ -67,6 +64,15 @@ def run_backtest(signals):
     else:
         win_rate = 0
         average_profit_rate = 0
+
+    if trade_count > 0:
+        profit_rates = [trade["profit_rate"] for trade in trades]
+
+        max_profit_rate = max(profit_rates)
+        max_loss_rate = min(profit_rates)
+    else:
+        max_profit_rate = 0
+        max_loss_rate = 0
 
     return {
         "trades": trades,
@@ -76,4 +82,6 @@ def run_backtest(signals):
         "win_rate": win_rate,
         "total_profit": total_profit,
         "average_profit_rate": average_profit_rate,
+        "max_profit_rate": max_profit_rate,
+        "max_loss_rate": max_loss_rate,
     }

@@ -24,6 +24,8 @@ def main():
     print(f"勝率: {backtest['win_rate']:.2f}%")
     print(f"合計損益: {backtest['total_profit']:.2f}%")
     print(f"平均損益: {backtest['average_profit_rate']:.2f}%")
+    print(f"最大利益: {backtest['max_profit_rate']:.2f}%")
+    print(f"最大損失: {backtest['max_loss_rate']:.2f}%")
 
     for trade in backtest["trades"]:
         print(
@@ -33,8 +35,6 @@ def main():
             f"{trade['sell_price']:.2f}円 "
             f"損益: {trade['profit_rate']:.2f}%"
         )
-    
-
 
 
 if __name__ == "__main__":
