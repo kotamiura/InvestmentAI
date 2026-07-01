@@ -1,0 +1,79 @@
+def run_backtest(signals):
+    trades = []
+    holding = False
+    buy_date = None
+    buy_price = None
+
+    events = []
+
+    for date, price in zip(signals["golden_dates"], signals["golden_prices"]):
+        events.append({
+            "date": date,
+            "price": price,
+            "type": "buy",
+        })
+
+    for date, price in zip(signals["dead_dates"], signals["dead_prices"]):
+        events.append({
+            "date": date,
+            "price": price,
+            "type": "sell",
+        })
+
+    events.sort(key=lambda x: x["date"])
+
+    for event in events:
+        if event["type"] == "buy" and not holding:
+            holding = True
+            buy_date = event["date"]
+            buy_price = event["price"]
+
+        elif event["type"] == "sell" and holding:
+            sell_date = event["date"]
+            sell_price = event["price"]
+
+            profit_rate = (sell_price - buy_price) / buy_price * 100
+
+            trades.append({
+                "buy_date": buy_date,
+                "buy_price": buy_price,
+                "sell_date": sell_date,
+                "sell_price": sell_price,
+                "profit_rate": profit_rate,
+            })
+
+            holding = False
+
+    trade_count = len(trades)
+
+    win_count = sum(
+        1 for trade in trades
+        if trade["profit_rate"] > 0
+    )
+
+    lose_count = sum(
+        1 for trade in trades
+        if trade["profit_rate"] <= 0
+    )
+
+    total_profit = sum(
+        trade["profit_rate"]
+        for trade in trades
+    )
+
+    if trade_count > 0:
+        win_rate = win_count / trade_count * 100
+        average_profit_rate = total_profit / trade_count
+    else:
+        win_rate = 0
+        average_profit_rate = 0
+
+    return {
+        "trades": trades,
+        "trade_count": trade_count,
+        "win_count": win_count,
+        "lose_count": lose_count,
+        "win_rate": win_rate,
+        "total_profit": total_profit,
+        "average_profit_rate": average_profit_rate,
+    }
