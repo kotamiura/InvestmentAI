@@ -29,6 +29,7 @@ def main():
     print(f"最大利益: {backtest['max_profit_rate']:.2f}%")
     print(f"最大損失: {backtest['max_loss_rate']:.2f}%")
     print(f"累積利益率: {backtest['cumulative_profit_rates']}")
+    print(f"平均保有日数: {backtest['average_holding_days']:.1f}日")
 
     for trade in backtest["trades"]:
         print(

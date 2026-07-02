@@ -64,6 +64,8 @@ def run_backtest(signals):
     max_loss_rate = 0
     cumulative_profit_rates = []
     cumulative_profit_dates = []
+    holding_days_list = []
+    average_holding_days = 0
 
     if trade_count > 0:
         win_rate = win_count / trade_count * 100
@@ -81,6 +83,12 @@ def run_backtest(signals):
             cumulative_profit_rates.append(current_profit)
             cumulative_profit_dates.append(trade["sell_date"])
 
+        for trade in trades:
+            holding_days = (trade["sell_date"] - trade["buy_date"]).days
+            holding_days_list.append(holding_days)
+
+        average_holding_days = sum(holding_days_list) / trade_count
+
     return {
         "trades": trades,
         "trade_count": trade_count,
@@ -93,4 +101,5 @@ def run_backtest(signals):
         "max_loss_rate": max_loss_rate,
         "cumulative_profit_rates": cumulative_profit_rates,
         "cumulative_profit_dates": cumulative_profit_dates,
+        "average_holding_days": average_holding_days,
     }
