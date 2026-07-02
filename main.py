@@ -2,7 +2,7 @@ from config import TICKER, PERIOD, SHORT_MA, LONG_MA
 from data_loader import load_stock_data
 from indicators import add_moving_averages
 from signals import detect_cross_signals
-from chart import show_stock_chart
+from chart import show_stock_chart, show_cumulative_profit_chart
 from backtest import run_backtest
 
 
@@ -17,6 +17,8 @@ def main():
 
     backtest = run_backtest(signals)
 
+    show_cumulative_profit_chart(backtest)
+
     print("\n===== バックテスト結果 =====")
     print(f"売買回数: {backtest['trade_count']}回")
     print(f"勝ち: {backtest['win_count']}回")
@@ -26,6 +28,7 @@ def main():
     print(f"平均損益: {backtest['average_profit_rate']:.2f}%")
     print(f"最大利益: {backtest['max_profit_rate']:.2f}%")
     print(f"最大損失: {backtest['max_loss_rate']:.2f}%")
+    print(f"累積利益率: {backtest['cumulative_profit_rates']}")
 
     for trade in backtest["trades"]:
         print(

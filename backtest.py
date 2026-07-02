@@ -58,21 +58,28 @@ def run_backtest(signals):
 
     total_profit = sum(trade["profit_rate"] for trade in trades)
 
+    win_rate = 0
+    average_profit_rate = 0
+    max_profit_rate = 0
+    max_loss_rate = 0
+    cumulative_profit_rates = []
+    cumulative_profit_dates = []
+
     if trade_count > 0:
         win_rate = win_count / trade_count * 100
         average_profit_rate = total_profit / trade_count
-    else:
-        win_rate = 0
-        average_profit_rate = 0
 
-    if trade_count > 0:
         profit_rates = [trade["profit_rate"] for trade in trades]
 
         max_profit_rate = max(profit_rates)
         max_loss_rate = min(profit_rates)
-    else:
-        max_profit_rate = 0
-        max_loss_rate = 0
+
+        current_profit = 0
+
+        for trade in trades:
+            current_profit += trade["profit_rate"]
+            cumulative_profit_rates.append(current_profit)
+            cumulative_profit_dates.append(trade["sell_date"])
 
     return {
         "trades": trades,
@@ -84,4 +91,6 @@ def run_backtest(signals):
         "average_profit_rate": average_profit_rate,
         "max_profit_rate": max_profit_rate,
         "max_loss_rate": max_loss_rate,
+        "cumulative_profit_rates": cumulative_profit_rates,
+        "cumulative_profit_dates": cumulative_profit_dates,
     }

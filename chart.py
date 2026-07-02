@@ -46,3 +46,23 @@ def show_stock_chart(df, signals):
 
     plt.tight_layout()
     plt.show()
+
+
+def show_cumulative_profit_chart(backtest):
+    plt.figure(figsize=FIGURE_SIZE)
+
+    plt.plot(
+        backtest["cumulative_profit_dates"],
+        backtest["cumulative_profit_rates"],
+        marker="o",
+        label="Cumulative Profit Rate",
+    )
+
+    plt.title("Cumulative Profit Rate")
+    plt.xlabel("Sell Date")
+    plt.ylabel("Profit Rate (%)")
+
+    plt.grid(True)
+    plt.legend()
+    plt.tight_layout()
+    plt.show()
