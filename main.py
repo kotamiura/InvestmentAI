@@ -7,6 +7,9 @@ from backtest import run_backtest
 
 
 def main():
+
+    comparison_results = []
+
     for ticker in TICKERS:
         df = load_stock_data(ticker, PERIOD)
 
@@ -19,6 +22,18 @@ def main():
         show_stock_chart(df, signals, ticker)
 
         show_cumulative_profit_chart(backtest, ticker)
+
+        comparison_results.append(
+            {
+                "ticker": ticker,
+                "trade_count": backtest["trade_count"],
+                "win_rate": backtest["win_rate"],
+                "total_profit": backtest["total_profit"],
+                "average_profit_rate": backtest["average_profit_rate"],
+                "max_loss_rate": backtest["max_loss_rate"],
+                "average_holding_days": backtest["average_holding_days"],
+            }
+        )
 
         print("\n===== バックテスト結果 =====")
         print(ticker)
@@ -60,6 +75,23 @@ def main():
                     f"買い: {trade['buy_date'].date()} "
                     f"→ 売り: {trade['sell_date'].date()}"
                 )
+
+    print("\n===== 銘柄比較 =====")
+
+    ranking = sorted(
+        comparison_results,
+        key=lambda result: result["total_profit"],
+        reverse=True,
+    )
+
+    for i, result in enumerate(ranking):
+        print(
+            f"{i + 1}位 "
+            f"{result['ticker']} "
+            f"合計損益: {result['total_profit']:.2f}% "
+            f"勝率: {result['win_rate']:.2f}% "
+            f"売買回数: {result['trade_count']}回"
+        )
 
 
 if __name__ == "__main__":
