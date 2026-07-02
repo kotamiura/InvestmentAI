@@ -1,4 +1,4 @@
-TICKER = "7203.T"
+TICKERS = ["7203.T", "6758.T", "7974.T"]
 PERIOD = "6mo"
 
 SHORT_MA = 5

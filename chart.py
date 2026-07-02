@@ -11,7 +11,7 @@ from config import (
 )
 
 
-def show_stock_chart(df, signals):
+def show_stock_chart(df, signals, ticker):
     short_ma_column = f"MA{SHORT_MA}"
     long_ma_column = f"MA{LONG_MA}"
 
@@ -37,7 +37,7 @@ def show_stock_chart(df, signals):
         label="Dead Cross",
     )
 
-    plt.title("Stock Price Chart")
+    plt.title(f"{ticker} Stock Chart")
     plt.xlabel("Date")
     plt.ylabel("Price")
 
@@ -48,7 +48,7 @@ def show_stock_chart(df, signals):
     plt.show()
 
 
-def show_cumulative_profit_chart(backtest):
+def show_cumulative_profit_chart(backtest, ticker):
     plt.figure(figsize=FIGURE_SIZE)
 
     plt.plot(
@@ -58,7 +58,7 @@ def show_cumulative_profit_chart(backtest):
         label="Cumulative Profit Rate",
     )
 
-    plt.title("Cumulative Profit Rate")
+    plt.title(f"{ticker} Cumulative Profit Rate")
     plt.xlabel("Sell Date")
     plt.ylabel("Profit Rate (%)")
 
