@@ -4,6 +4,7 @@ from indicators import add_moving_averages
 from signals import detect_cross_signals
 from chart import show_stock_chart, show_cumulative_profit_chart
 from backtest import run_backtest
+from export import export_comparison_results
 
 
 def main():
@@ -92,6 +93,9 @@ def main():
             f"勝率: {result['win_rate']:.2f}% "
             f"売買回数: {result['trade_count']}回"
         )
+
+    export_comparison_results(comparison_results)
+    print("銘柄比較結果をCSVに出力しました。")
 
 
 if __name__ == "__main__":
