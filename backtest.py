@@ -1,4 +1,15 @@
+"""売買シグナルをもとにバックテストを行うファイル。"""
+
+
 def run_backtest(signals):
+    """ゴールデンクロスで買い、デッドクロスで売るバックテストを行う。
+
+    Args:
+        signals (dict): 売買シグナル。
+
+    Returns:
+        dict: 売買履歴とバックテスト評価指標。
+    """
     trades = []
     holding = False
     buy_date = None
@@ -6,6 +17,7 @@ def run_backtest(signals):
 
     events = []
 
+    # 買いシグナルをイベント形式に変換する
     for date, price in zip(signals["golden_dates"], signals["golden_prices"]):
         events.append(
             {
@@ -15,6 +27,7 @@ def run_backtest(signals):
             }
         )
 
+    # 売りシグナルをイベント形式に変換する
     for date, price in zip(signals["dead_dates"], signals["dead_prices"]):
         events.append(
             {
@@ -24,6 +37,7 @@ def run_backtest(signals):
             }
         )
 
+    # 売買シグナルを時系列順に処理できるよう並び替える
     events.sort(key=lambda x: x["date"])
 
     for event in events:
@@ -53,11 +67,10 @@ def run_backtest(signals):
     trade_count = len(trades)
 
     win_count = sum(1 for trade in trades if trade["profit_rate"] > 0)
-
     lose_count = sum(1 for trade in trades if trade["profit_rate"] <= 0)
-
     total_profit = sum(trade["profit_rate"] for trade in trades)
 
+    # 取引がない場合でもreturnで必ず値を返せるよう初期値を設定する
     win_rate = 0
     average_profit_rate = 0
     max_profit_rate = 0
@@ -78,11 +91,13 @@ def run_backtest(signals):
 
         current_profit = 0
 
+        # 累積利益率と売却日をグラフ用に保存する
         for trade in trades:
             current_profit += trade["profit_rate"]
             cumulative_profit_rates.append(current_profit)
             cumulative_profit_dates.append(trade["sell_date"])
 
+        # 各取引の保有日数を計算する
         for trade in trades:
             holding_days = (trade["sell_date"] - trade["buy_date"]).days
             holding_days_list.append(holding_days)
