@@ -1,4 +1,15 @@
-.venv/
+# Python
 __pycache__/
 *.pyc
+
+# Virtual Environment
+.venv/
+
+# VS Code
 .vscode/
+
+# Output files
+comparison_results.csv
+
+# macOS
+.DS_Store
