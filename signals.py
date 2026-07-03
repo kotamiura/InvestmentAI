@@ -1,7 +1,4 @@
-from config import SHORT_MA, LONG_MA
-
-
-def detect_cross_signals(df):
+def detect_cross_signals(df, short_ma, long_ma):
     signals = {
         "golden_dates": [],
         "golden_prices": [],
@@ -9,10 +6,10 @@ def detect_cross_signals(df):
         "dead_prices": [],
     }
 
-    short_ma_column = f"MA{SHORT_MA}"
-    long_ma_column = f"MA{LONG_MA}"
+    short_ma_column = f"MA{short_ma}"
+    long_ma_column = f"MA{long_ma}"
 
-    for i in range(LONG_MA, len(df)):
+    for i in range(long_ma, len(df)):
         short_yesterday = df[short_ma_column].iloc[i - 1]
         long_yesterday = df[long_ma_column].iloc[i - 1]
 

@@ -1,4 +1,4 @@
-from config import TICKERS, PERIOD, SHORT_MA, LONG_MA
+from config import TICKERS, PERIOD, MA_SETTINGS
 from data_loader import load_stock_data
 from indicators import add_moving_averages
 from signals import detect_cross_signals
@@ -8,76 +8,51 @@ from export import export_comparison_results
 
 
 def main():
-
     comparison_results = []
 
     for ticker in TICKERS:
-        df = load_stock_data(ticker, PERIOD)
+        for ma_setting in MA_SETTINGS:
+            short_ma = ma_setting["short_ma"]
+            long_ma = ma_setting["long_ma"]
+            ma_label = f"MA{short_ma}-{long_ma}"
 
-        df = add_moving_averages(df)
+            df = load_stock_data(ticker, PERIOD)
 
-        signals = detect_cross_signals(df)
+            df = add_moving_averages(df, short_ma, long_ma)
 
-        backtest = run_backtest(signals)
+            signals = detect_cross_signals(df, short_ma, long_ma)
 
-        show_stock_chart(df, signals, ticker)
+            backtest = run_backtest(signals)
 
-        show_cumulative_profit_chart(backtest, ticker)
+            # show_stock_chart(df, signals, ticker, short_ma, long_ma)
 
-        comparison_results.append(
-            {
-                "ticker": ticker,
-                "trade_count": backtest["trade_count"],
-                "win_rate": backtest["win_rate"],
-                "total_profit": backtest["total_profit"],
-                "average_profit_rate": backtest["average_profit_rate"],
-                "max_loss_rate": backtest["max_loss_rate"],
-                "average_holding_days": backtest["average_holding_days"],
-            }
-        )
+            # show_cumulative_profit_chart(backtest, ticker, short_ma, long_ma)
 
-        print("\n===== バックテスト結果 =====")
-        print(ticker)
-        print(f"売買回数: {backtest['trade_count']}回")
-        print(f"勝ち: {backtest['win_count']}回")
-        print(f"負け: {backtest['lose_count']}回")
-        print(f"勝率: {backtest['win_rate']:.2f}%")
-        print(f"合計損益: {backtest['total_profit']:.2f}%")
-        print(f"平均損益: {backtest['average_profit_rate']:.2f}%")
-        print(f"最大利益: {backtest['max_profit_rate']:.2f}%")
-        print(f"最大損失: {backtest['max_loss_rate']:.2f}%")
-        print(f"累積利益率: {backtest['cumulative_profit_rates']}")
-        print(f"平均保有日数: {backtest['average_holding_days']:.1f}日")
-
-        for trade in backtest["trades"]:
-            print(
-                f"買い: {trade['buy_date'].date()} "
-                f"{trade['buy_price']:.2f}円 → "
-                f"売り: {trade['sell_date'].date()} "
-                f"{trade['sell_price']:.2f}円 "
-                f"損益: {trade['profit_rate']:.2f}%"
+            comparison_results.append(
+                {
+                    "ticker": ticker,
+                    "short_ma": short_ma,
+                    "long_ma": long_ma,
+                    "ma_setting": ma_label,
+                    "trade_count": backtest["trade_count"],
+                    "win_rate": backtest["win_rate"],
+                    "total_profit": backtest["total_profit"],
+                    "average_profit_rate": backtest["average_profit_rate"],
+                    "max_loss_rate": backtest["max_loss_rate"],
+                    "average_holding_days": backtest["average_holding_days"],
+                }
             )
 
-        print("\n===== 利益率ランキング =====")
+            print("\n===== バックテスト結果 =====")
+            print(f"{ticker} {ma_label}")
+            print(f"売買回数: {backtest['trade_count']}回")
+            print(f"勝率: {backtest['win_rate']:.2f}%")
+            print(f"合計損益: {backtest['total_profit']:.2f}%")
+            print(f"平均損益: {backtest['average_profit_rate']:.2f}%")
+            print(f"最大損失: {backtest['max_loss_rate']:.2f}%")
+            print(f"平均保有日数: {backtest['average_holding_days']:.1f}日")
 
-        ranking = sorted(
-            backtest["trades"],
-            key=lambda trade: trade["profit_rate"],
-            reverse=True,
-        )
-
-        if not ranking:
-            print("ランキング対象の売買はありません。")
-        else:
-            for i, trade in enumerate(ranking):
-                print(
-                    f"{i + 1}位 "
-                    f"{trade['profit_rate']:.2f}% "
-                    f"買い: {trade['buy_date'].date()} "
-                    f"→ 売り: {trade['sell_date'].date()}"
-                )
-
-    print("\n===== 銘柄比較 =====")
+    print("\n===== 銘柄・MA設定 比較 =====")
 
     ranking = sorted(
         comparison_results,
@@ -89,13 +64,14 @@ def main():
         print(
             f"{i + 1}位 "
             f"{result['ticker']} "
+            f"{result['ma_setting']} "
             f"合計損益: {result['total_profit']:.2f}% "
             f"勝率: {result['win_rate']:.2f}% "
             f"売買回数: {result['trade_count']}回"
         )
 
     export_comparison_results(comparison_results)
-    print("銘柄比較結果をCSVに出力しました。")
+    print("銘柄・MA設定の比較結果をCSVに出力しました。")
 
 
 if __name__ == "__main__":

@@ -1,8 +1,6 @@
 import matplotlib.pyplot as plt
 
 from config import (
-    SHORT_MA,
-    LONG_MA,
     FIGURE_SIZE,
     GOLDEN_MARKER,
     DEAD_MARKER,
@@ -11,9 +9,9 @@ from config import (
 )
 
 
-def show_stock_chart(df, signals, ticker):
-    short_ma_column = f"MA{SHORT_MA}"
-    long_ma_column = f"MA{LONG_MA}"
+def show_stock_chart(df, signals, ticker, short_ma, long_ma):
+    short_ma_column = f"MA{short_ma}"
+    long_ma_column = f"MA{long_ma}"
 
     plt.figure(figsize=FIGURE_SIZE)
 
@@ -37,18 +35,17 @@ def show_stock_chart(df, signals, ticker):
         label="Dead Cross",
     )
 
-    plt.title(f"{ticker} Stock Chart")
+    plt.title(f"{ticker} MA{short_ma}-{long_ma} Stock Chart")
     plt.xlabel("Date")
     plt.ylabel("Price")
 
     plt.grid(True)
     plt.legend()
-
     plt.tight_layout()
     plt.show()
 
 
-def show_cumulative_profit_chart(backtest, ticker):
+def show_cumulative_profit_chart(backtest, ticker, short_ma, long_ma):
     plt.figure(figsize=FIGURE_SIZE)
 
     plt.plot(
@@ -58,7 +55,7 @@ def show_cumulative_profit_chart(backtest, ticker):
         label="Cumulative Profit Rate",
     )
 
-    plt.title(f"{ticker} Cumulative Profit Rate")
+    plt.title(f"{ticker} MA{short_ma}-{long_ma} Cumulative Profit Rate")
     plt.xlabel("Sell Date")
     plt.ylabel("Profit Rate (%)")
 
