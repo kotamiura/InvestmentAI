@@ -54,8 +54,12 @@ def main():
 
     print("\n===== 銘柄・MA設定 比較 =====")
 
+    valid_results = [
+        result for result in comparison_results if result["trade_count"] > 0
+    ]
+
     ranking = sorted(
-        comparison_results,
+        valid_results,
         key=lambda result: result["total_profit"],
         reverse=True,
     )
@@ -72,6 +76,14 @@ def main():
 
     export_comparison_results(comparison_results)
     print("銘柄・MA設定の比較結果をCSVに出力しました。")
+
+    no_trade_results = [
+        result for result in comparison_results if result["trade_count"] == 0
+    ]
+
+    print("\n===== 売買なし =====")
+    for result in no_trade_results:
+        print(f"{result['ticker']} {result['ma_setting']}")
 
 
 if __name__ == "__main__":
