@@ -1,4 +1,11 @@
-from config import TICKERS, PERIOD, MA_SETTINGS
+from config import (
+    TICKERS,
+    PERIOD,
+    MA_SETTINGS,
+    SHOW_CHARTS,
+    CHART_TICKER,
+    CHART_MA_SETTING,
+)
 from data_loader import load_stock_data
 from indicators import add_moving_averages
 from signals import detect_cross_signals
@@ -24,9 +31,15 @@ def main():
 
             backtest = run_backtest(signals)
 
-            # show_stock_chart(df, signals, ticker, short_ma, long_ma)
+            if (
+                SHOW_CHARTS
+                and ticker == CHART_TICKER
+                and short_ma == CHART_MA_SETTING["short_ma"]
+                and long_ma == CHART_MA_SETTING["long_ma"]
+            ):
+                show_stock_chart(df, signals, ticker, short_ma, long_ma)
 
-            # show_cumulative_profit_chart(backtest, ticker, short_ma, long_ma)
+                show_cumulative_profit_chart(backtest, ticker, short_ma, long_ma)
 
             comparison_results.append(
                 {
