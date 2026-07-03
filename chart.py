@@ -1,6 +1,12 @@
-"""株価チャートとバックテスト結果グラフを表示するファイル。"""
+"""
+グラフ表示を担当するモジュール。
+
+株価・移動平均線・売買シグナルのチャートと、
+バックテストの累積利益率チャートを表示する。
+"""
 
 import matplotlib.pyplot as plt
+import pandas as pd
 
 from config import (
     FIGURE_SIZE,
@@ -11,15 +17,22 @@ from config import (
 )
 
 
-def show_stock_chart(df, signals, ticker, short_ma, long_ma):
-    """株価・移動平均線・売買シグナルをチャート表示する。
+def show_stock_chart(
+    df: pd.DataFrame,
+    signals: dict,
+    ticker: str,
+    short_ma: int,
+    long_ma: int,
+) -> None:
+    """
+    株価・移動平均線・クロスシグナルをチャートに表示する。
 
     Args:
-        df (pandas.DataFrame): 株価データ。
-        signals (dict): 売買シグナル。
-        ticker (str): 銘柄コード。
-        short_ma (int): 短期移動平均の日数。
-        long_ma (int): 長期移動平均の日数。
+        df: 株価データと移動平均線を含むDataFrame。
+        signals: ゴールデンクロス・デッドクロスの情報。
+        ticker: 銘柄コード。
+        short_ma: 短期移動平均の日数。
+        long_ma: 長期移動平均の日数。
     """
     short_ma_column = f"MA{short_ma}"
     long_ma_column = f"MA{long_ma}"
@@ -31,7 +44,7 @@ def show_stock_chart(df, signals, ticker, short_ma, long_ma):
     plt.plot(df.index, df[short_ma_column], label=short_ma_column)
     plt.plot(df.index, df[long_ma_column], label=long_ma_column)
 
-    # ゴールデンクロスをチャート上に表示する
+    # ゴールデンクロスをマーカーで表示する
     plt.scatter(
         signals["golden_dates"],
         signals["golden_prices"],
@@ -40,7 +53,7 @@ def show_stock_chart(df, signals, ticker, short_ma, long_ma):
         label="Golden Cross",
     )
 
-    # デッドクロスをチャート上に表示する
+    # デッドクロスをマーカーで表示する
     plt.scatter(
         signals["dead_dates"],
         signals["dead_prices"],
@@ -59,14 +72,20 @@ def show_stock_chart(df, signals, ticker, short_ma, long_ma):
     plt.show()
 
 
-def show_cumulative_profit_chart(backtest, ticker, short_ma, long_ma):
-    """累積利益率を折れ線グラフで表示する。
+def show_cumulative_profit_chart(
+    backtest: dict,
+    ticker: str,
+    short_ma: int,
+    long_ma: int,
+) -> None:
+    """
+    バックテストの累積利益率をチャートに表示する。
 
     Args:
-        backtest (dict): バックテスト結果。
-        ticker (str): 銘柄コード。
-        short_ma (int): 短期移動平均の日数。
-        long_ma (int): 長期移動平均の日数。
+        backtest: バックテスト結果を格納した辞書。
+        ticker: 銘柄コード。
+        short_ma: 短期移動平均の日数。
+        long_ma: 長期移動平均の日数。
     """
     plt.figure(figsize=FIGURE_SIZE)
 

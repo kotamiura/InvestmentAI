@@ -1,14 +1,23 @@
-"""売買シグナルをもとにバックテストを行うファイル。"""
+"""
+バックテストを担当するモジュール。
+
+売買シグナルをもとに仮想的な売買を行い、
+利益率・勝率・平均保有日数などの評価指標を計算する。
+"""
 
 
-def run_backtest(signals):
-    """ゴールデンクロスで買い、デッドクロスで売るバックテストを行う。
+def run_backtest(signals: dict) -> dict:
+    """
+    ゴールデンクロスで買い、デッドクロスで売るルールでバックテストする。
+
+    買いシグナルと売りシグナルをイベントとしてまとめ、
+    日付順に処理することで、実際の時系列に沿った売買を再現する。
 
     Args:
-        signals (dict): 売買シグナル。
+        signals: ゴールデンクロス・デッドクロスの情報を持つ辞書。
 
     Returns:
-        dict: 売買履歴とバックテスト評価指標。
+        売買履歴と評価指標を格納した辞書。
     """
     trades = []
     holding = False
@@ -17,7 +26,7 @@ def run_backtest(signals):
 
     events = []
 
-    # 買いシグナルをイベント形式に変換する
+    # 買いシグナルをイベント化する
     for date, price in zip(signals["golden_dates"], signals["golden_prices"]):
         events.append(
             {
@@ -27,7 +36,7 @@ def run_backtest(signals):
             }
         )
 
-    # 売りシグナルをイベント形式に変換する
+    # 売りシグナルをイベント化する
     for date, price in zip(signals["dead_dates"], signals["dead_prices"]):
         events.append(
             {
@@ -37,9 +46,10 @@ def run_backtest(signals):
             }
         )
 
-    # 売買シグナルを時系列順に処理できるよう並び替える
+    # 売買イベントを日付順に並べる
     events.sort(key=lambda x: x["date"])
 
+    # 時系列順に売買をシミュレーションする
     for event in events:
         if event["type"] == "buy" and not holding:
             holding = True
@@ -70,7 +80,7 @@ def run_backtest(signals):
     lose_count = sum(1 for trade in trades if trade["profit_rate"] <= 0)
     total_profit = sum(trade["profit_rate"] for trade in trades)
 
-    # 取引がない場合でもreturnで必ず値を返せるよう初期値を設定する
+    # 取引がない場合でも戻り値の形を保つため、初期値を設定しておく
     win_rate = 0
     average_profit_rate = 0
     max_profit_rate = 0
@@ -91,7 +101,7 @@ def run_backtest(signals):
 
         current_profit = 0
 
-        # 累積利益率と売却日をグラフ用に保存する
+        # 累積利益率を作成する
         for trade in trades:
             current_profit += trade["profit_rate"]
             cumulative_profit_rates.append(current_profit)

@@ -1,18 +1,22 @@
-"""分析結果を外部ファイルへ出力する処理をまとめたファイル。"""
+"""
+分析結果の出力を担当するモジュール。
+
+銘柄・MA設定ごとの比較結果をCSVファイルとして保存する。
+"""
 
 import pandas as pd
 
 
-def export_comparison_results(results):
-    """銘柄・MA設定ごとの比較結果をCSVへ出力する。
+def export_comparison_results(results: list[dict]) -> None:
+    """
+    銘柄・MA設定の比較結果をCSVファイルに出力する。
 
     Args:
-        results (list[dict]): 銘柄比較結果。
+        results: 比較結果を格納した辞書のリスト。
     """
-    # 辞書のリストをCSV出力しやすいDataFrameへ変換する
+    # 辞書のリストをDataFrameに変換し、CSVとして保存する
     df = pd.DataFrame(results)
 
-    # utf-8-sigにすることで、Excelで開いたときの文字化けを防ぎやすくする
     df.to_csv(
         "comparison_results.csv",
         index=False,

@@ -1,7 +1,8 @@
-"""InvestmentAIのメイン処理。
+"""
+InvestmentAIのメイン処理。
 
-設定された銘柄と移動平均線の組み合わせごとに、
-株価取得、シグナル検出、バックテスト、比較結果出力を実行する。
+設定ファイルをもとに複数銘柄・複数MA設定を分析し、
+バックテスト結果の表示、ランキング作成、CSV出力を行う。
 """
 
 from config import (
@@ -20,25 +21,30 @@ from backtest import run_backtest
 from export import export_comparison_results
 
 
-def main():
-    """InvestmentAI全体の処理を実行する。"""
+def main() -> None:
+    """
+    InvestmentAI全体の処理を実行する。
+
+    銘柄とMA設定の組み合わせごとに分析を行い、
+    各バックテスト結果を比較用リストに蓄積する。
+    最後に成績ランキングを表示し、CSVへ出力する。
+    """
     comparison_results = []
 
-    # 設定された全銘柄を順番に分析する
+    # 設定された銘柄とMA設定の全組み合わせを分析する
     for ticker in TICKERS:
-        # 各銘柄について、複数のMA設定を比較する
         for ma_setting in MA_SETTINGS:
             short_ma = ma_setting["short_ma"]
             long_ma = ma_setting["long_ma"]
             ma_label = f"MA{short_ma}-{long_ma}"
 
+            # 株価取得からバックテストまでの分析処理
             df = load_stock_data(ticker, PERIOD)
             df = add_moving_averages(df, short_ma, long_ma)
-
             signals = detect_cross_signals(df, short_ma, long_ma)
             backtest = run_backtest(signals)
 
-            # グラフは設定で指定した銘柄・MA設定だけ表示する
+            # 設定で指定した1パターンのみグラフ表示する
             if (
                 SHOW_CHARTS
                 and ticker == CHART_TICKER
@@ -48,7 +54,7 @@ def main():
                 show_stock_chart(df, signals, ticker, short_ma, long_ma)
                 show_cumulative_profit_chart(backtest, ticker, short_ma, long_ma)
 
-            # 銘柄・MA設定ごとの比較用データを保存する
+            # 銘柄・MA設定ごとの比較結果を保存する
             comparison_results.append(
                 {
                     "ticker": ticker,
@@ -75,7 +81,7 @@ def main():
 
     print("\n===== 銘柄・MA設定 比較 =====")
 
-    # 取引がない結果は、成績比較のランキングからは除外する
+    # 売買が発生した結果だけをランキング対象にする
     valid_results = [
         result for result in comparison_results if result["trade_count"] > 0
     ]
@@ -99,7 +105,7 @@ def main():
     export_comparison_results(comparison_results)
     print("銘柄・MA設定の比較結果をCSVに出力しました。")
 
-    # 取引が発生しなかった設定は、評価不能として別枠で表示する
+    # 売買が発生しなかった設定は別枠で表示する
     no_trade_results = [
         result for result in comparison_results if result["trade_count"] == 0
     ]
